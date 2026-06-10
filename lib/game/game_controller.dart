@@ -83,25 +83,95 @@ class GameController extends StateNotifier<GameState> {
     );
   }
 
-  void setVolume(double vol) {
-    state = state.copyWith(soundVolume: vol, muted: vol == 0);
-    _prefs.setDouble(_volumeKey, vol);
+  void startGame() {
+    state = state.copyWith(
+      phase: GamePhase.countdown,
+      score: 0,
+      showTutorial: true,
+      activePowerUp: 'none',
+      powerUpDurationLeft: 0.0,
+    );
   }
 
-  void toggleShake() {
-    final next = !state.screenShakeEnabled;
-    state = state.copyWith(screenShakeEnabled: next);
-    _prefs.setBool(_shakeKey, next);
+  void startPlaying() {
+    state = state.copyWith(
+      phase: GamePhase.playing,
+      showTutorial: false,
+      totalGamesPlayed: state.totalGamesPlayed + 1,
+    );
+    _prefs.setInt(_totalGamesKey, state.totalGamesPlayed);
+    _checkAchievements();
   }
 
-  void toggleMute() {
-    final next = !state.muted;
-    state = state.copyWith(muted: next);
+  void addScore() {
+    final nextScore = state.score + 1;
+    var nextBest = state.bestScore;
+
+    if (nextScore > state.bestScore) {
+      nextBest = nextScore;
+      _prefs.setInt(_bestScoreKey, nextBest);
+    }
+
+    state = state.copyWith(
+      score: nextScore,
+      bestScore: nextBest,
+      totalPipesPassed: state.totalPipesPassed + 1,
+    );
+    _prefs.setInt(_totalPipesKey, state.totalPipesPassed);
+    
+    _playScore();
+    _checkAchievements();
   }
 
-  void selectDifficulty(Difficulty diff) {
-    state = state.copyWith(difficulty: diff);
-    _prefs.setString(_difficultyKey, diff.name);
+  void addCoin() {
+    final nextCoins = state.coins + 1;
+    final totalCollected = state.totalCoinsCollected + 1;
+    state = state.copyWith(
+      coins: nextCoins,
+      totalCoinsCollected: totalCollected,
+    );
+    _prefs.setInt(_coinsKey, nextCoins);
+    _prefs.setInt(_totalCoinsKey, totalCollected);
+    
+    if (_audio.ready && !state.muted) {
+      _audio.playScore(); // Play score sound for coins too
+    }
+    _checkAchievements();
+  }
+
+  void collectPowerUp(String type) {
+    state = state.copyWith(
+      activePowerUp: type,
+      powerUpDurationLeft: 10.0,
+    );
+  }
+
+  void updatePowerUpDuration(double dt) {
+    if (state.activePowerUp != 'none') {
+      final left = state.powerUpDurationLeft - dt;
+      if (left <= 0) {
+        state = state.copyWith(activePowerUp: 'none', powerUpDurationLeft: 0.0);
+      } else {
+        state = state.copyWith(powerUpDurationLeft: left);
+      }
+    }
+  }
+
+  void incrementFlaps() {
+    state = state.copyWith(totalFlaps: state.totalFlaps + 1);
+    _prefs.setInt(_totalFlapsKey, state.totalFlaps);
+    _checkAchievements();
+  }
+
+  void gameOver() {
+    if (state.phase == GamePhase.gameOver) {
+      return;
+    }
+    state = state.copyWith(
+      phase: GamePhase.gameOver,
+      activePowerUp: 'none',
+      powerUpDurationLeft: 0.0,
+    );
   }
 
   void spendCoins(int amount) {
@@ -131,6 +201,51 @@ class GameController extends StateNotifier<GameState> {
     }
   }
 
+  void selectDifficulty(Difficulty diff) {
+    state = state.copyWith(difficulty: diff);
+    _prefs.setString(_difficultyKey, diff.name);
+  }
+
+  void setVolume(double vol) {
+    state = state.copyWith(soundVolume: vol, muted: vol == 0);
+    _prefs.setDouble(_volumeKey, vol);
+  }
+
+  void toggleShake() {
+    final next = !state.screenShakeEnabled;
+    state = state.copyWith(screenShakeEnabled: next);
+    _prefs.setBool(_shakeKey, next);
+  }
+
+  void toggleMute() {
+    final next = !state.muted;
+    state = state.copyWith(muted: next);
+  }
+
+  void restart() {
+    startGame();
+  }
+
+  void goToMenu() {
+    state = state.copyWith(
+      phase: GamePhase.menu,
+      score: 0,
+      activePowerUp: 'none',
+      powerUpDurationLeft: 0.0,
+    );
+  }
+
+  void revive() {
+    if (state.coins >= 15) {
+      spendCoins(15);
+      state = state.copyWith(
+        phase: GamePhase.ready,
+        activePowerUp: 'shield',
+        powerUpDurationLeft: 3.0,
+      );
+    }
+  }
+
   void _checkAchievements() {
     final list = List<String>.from(state.achievements);
     bool added = false;
@@ -157,6 +272,24 @@ class GameController extends StateNotifier<GameState> {
     if (added) {
       state = state.copyWith(achievements: list);
       _prefs.setStringList(_achievementsKey, list);
+    }
+  }
+
+  void playFlapSound() {
+    if (!state.muted && _audio.ready) {
+      _audio.playFlap();
+    }
+  }
+
+  void playHitSound() {
+    if (!state.muted && _audio.ready) {
+      _audio.playHit();
+    }
+  }
+
+  void _playScore() {
+    if (!state.muted && _audio.ready) {
+      _audio.playScore();
     }
   }
 }
