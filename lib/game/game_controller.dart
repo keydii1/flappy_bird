@@ -98,4 +98,9 @@ class GameController extends StateNotifier<GameState> {
     final next = !state.muted;
     state = state.copyWith(muted: next);
   }
+
+  void selectDifficulty(Difficulty diff) {
+    state = state.copyWith(difficulty: diff);
+    _prefs.setString(_difficultyKey, diff.name);
+  }
 }
