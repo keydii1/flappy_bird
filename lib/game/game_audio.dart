@@ -1,10 +1,8 @@
 import 'dart:async';
-
 import 'package:flame_audio/flame_audio.dart';
 
 class GameAudio {
   bool _ready = false;
-
   bool get ready => _ready;
 
   Future<void> init() async {
@@ -18,16 +16,22 @@ class GameAudio {
 
   void playFlap() {
     if (!_ready) return;
-    unawaited(FlameAudio.play('flap.wav'));
+    try {
+      unawaited(FlameAudio.play('flap.wav'));
+    } catch (_) {}
   }
 
   void playScore() {
     if (!_ready) return;
-    unawaited(FlameAudio.play('score.wav'));
+    try {
+      unawaited(FlameAudio.play('score.wav'));
+    } catch (_) {}
   }
 
   void playHit() {
     if (!_ready) return;
-    unawaited(FlameAudio.play('hit.wav'));
+    try {
+      unawaited(FlameAudio.play('hit.wav'));
+    } catch (_) {}
   }
 }
