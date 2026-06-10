@@ -12,6 +12,11 @@ class GameState {
     required this.coins,
     required this.selectedSkin,
     required this.unlockedSkins,
+    required this.totalGamesPlayed,
+    required this.totalPipesPassed,
+    required this.totalCoinsCollected,
+    required this.totalFlaps,
+    required this.achievements,
   });
 
   final GamePhase phase;
@@ -22,6 +27,11 @@ class GameState {
   final int coins;
   final BirdSkin selectedSkin;
   final List<BirdSkin> unlockedSkins;
+  final int totalGamesPlayed;
+  final int totalPipesPassed;
+  final int totalCoinsCollected;
+  final int totalFlaps;
+  final List<String> achievements;
 
   GameState copyWith({
     GamePhase? phase,
@@ -32,6 +42,11 @@ class GameState {
     int? coins,
     BirdSkin? selectedSkin,
     List<BirdSkin>? unlockedSkins,
+    int? totalGamesPlayed,
+    int? totalPipesPassed,
+    int? totalCoinsCollected,
+    int? totalFlaps,
+    List<String>? achievements,
   }) {
     return GameState(
       phase: phase ?? this.phase,
@@ -42,6 +57,11 @@ class GameState {
       coins: coins ?? this.coins,
       selectedSkin: selectedSkin ?? this.selectedSkin,
       unlockedSkins: unlockedSkins ?? this.unlockedSkins,
+      totalGamesPlayed: totalGamesPlayed ?? this.totalGamesPlayed,
+      totalPipesPassed: totalPipesPassed ?? this.totalPipesPassed,
+      totalCoinsCollected: totalCoinsCollected ?? this.totalCoinsCollected,
+      totalFlaps: totalFlaps ?? this.totalFlaps,
+      achievements: achievements ?? this.achievements,
     );
   }
 
@@ -55,6 +75,11 @@ class GameState {
       coins: 0,
       selectedSkin: BirdSkin.classic,
       unlockedSkins: const [BirdSkin.classic],
+      totalGamesPlayed: 0,
+      totalPipesPassed: 0,
+      totalCoinsCollected: 0,
+      totalFlaps: 0,
+      achievements: const [],
     );
   }
 }
