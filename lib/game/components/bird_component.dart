@@ -1,18 +1,25 @@
+import 'dart:math';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
+import '../game_state.dart';
 
 class BirdComponent extends PositionComponent {
   BirdComponent({required this.sprite}) {
-    size = Vector2(46, 34);
+    size = Vector2(44, 32);
     anchor = Anchor.center;
   }
 
   final Sprite sprite;
   double velocity = 0;
+  double _time = 0;
+  
+  BirdSkin skin = BirdSkin.classic;
+  String activePowerUp = 'none';
 
   Rect get hitbox {
-    final hitWidth = size.x * 0.72;
-    final hitHeight = size.y * 0.72;
+    final shrinkFactor = activePowerUp == 'shrink' ? 0.6 : 1.0;
+    final hitWidth = size.x * 0.72 * shrinkFactor;
+    final hitHeight = size.y * 0.72 * shrinkFactor;
     return Rect.fromCenter(
       center: Offset(position.x, position.y),
       width: hitWidth,
@@ -21,26 +28,8 @@ class BirdComponent extends PositionComponent {
   }
 
   @override
-  void render(Canvas canvas) {
-    super.render(canvas);
-
-    final diameter = size.x < size.y ? size.x : size.y;
-    final rect = Rect.fromCenter(
-      center: Offset.zero,
-      width: diameter,
-      height: diameter,
-    );
-    final clip = Path()..addOval(rect);
-
-    canvas.save();
-    canvas.clipPath(clip);
-    sprite.renderRect(canvas, rect);
-    canvas.restore();
-
-    final borderPaint = Paint()
-      ..color = const Color(0xFFFACC15)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    canvas.drawOval(rect, borderPaint);
+  void update(double dt) {
+    super.update(dt);
+    _time += dt;
   }
 }
