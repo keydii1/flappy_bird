@@ -82,4 +82,20 @@ class GameController extends StateNotifier<GameState> {
       achievements: achievements,
     );
   }
+
+  void setVolume(double vol) {
+    state = state.copyWith(soundVolume: vol, muted: vol == 0);
+    _prefs.setDouble(_volumeKey, vol);
+  }
+
+  void toggleShake() {
+    final next = !state.screenShakeEnabled;
+    state = state.copyWith(screenShakeEnabled: next);
+    _prefs.setBool(_shakeKey, next);
+  }
+
+  void toggleMute() {
+    final next = !state.muted;
+    state = state.copyWith(muted: next);
+  }
 }
