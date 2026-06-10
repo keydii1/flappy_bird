@@ -121,6 +121,23 @@ class BirdComponent extends PositionComponent {
         ..close();
       canvas.drawPath(wingPath, Paint()..color = secondaryColor);
     }
+
+    if (activePowerUp == 'shield') {
+      final shieldPaint = Paint()
+        ..color = const Color(0xFF60A5FA).withOpacity(0.5 + 0.2 * sin(_time * 8))
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.0;
+      canvas.drawCircle(Offset.zero, diameter / 2 + 6, shieldPaint);
+    }
+
+    if (activePowerUp == 'magnet') {
+      final magnetPaint = Paint()
+        ..color = const Color(0xFFC084FC).withOpacity(0.3 + 0.1 * sin(_time * 6))
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0;
+      canvas.drawCircle(Offset.zero, diameter / 2 + 12 + 4 * sin(_time * 4), magnetPaint);
+    }
+
     canvas.restore();
   }
 }
