@@ -32,4 +32,95 @@ class BirdComponent extends PositionComponent {
     super.update(dt);
     _time += dt;
   }
+
+  @override
+  void render(Canvas canvas) {
+    canvas.save();
+
+    final shrinkFactor = activePowerUp == 'shrink' ? 0.6 : 1.0;
+    canvas.scale(shrinkFactor, shrinkFactor);
+
+    final diameter = size.x < size.y ? size.x : size.y;
+    final rect = Rect.fromCenter(
+      center: Offset.zero,
+      width: diameter,
+      height: diameter,
+    );
+
+    if (skin == BirdSkin.classic) {
+      final clip = Path()..addOval(rect);
+      canvas.save();
+      canvas.clipPath(clip);
+      sprite.renderRect(canvas, rect);
+      canvas.restore();
+      
+      final borderPaint = Paint()
+        ..color = const Color(0xFFFACC15)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2;
+      canvas.drawOval(rect, borderPaint);
+    } else {
+      Color primaryColor;
+      Color secondaryColor;
+      Color eyeColor = Colors.white;
+
+      switch (skin) {
+        case BirdSkin.red:
+          primaryColor = const Color(0xFFEF4444);
+          secondaryColor = const Color(0xFFB91C1C);
+          break;
+        case BirdSkin.blue:
+          primaryColor = const Color(0xFF3B82F6);
+          secondaryColor = const Color(0xFF1D4ED8);
+          break;
+        case BirdSkin.golden:
+          primaryColor = const Color(0xFFFBBF24);
+          secondaryColor = const Color(0xFFB45309);
+          eyeColor = const Color(0xFFFEF08A);
+          break;
+        case BirdSkin.cyber:
+          primaryColor = const Color(0xFFA855F7);
+          secondaryColor = const Color(0xFF6B21A8);
+          eyeColor = const Color(0xFF22D3EE);
+          break;
+        default:
+          primaryColor = Colors.grey;
+          secondaryColor = Colors.black;
+      }
+
+      final bodyPaint = Paint()
+        ..shader = LinearGradient(
+          colors: [primaryColor, secondaryColor],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ).createShader(rect);
+      
+      canvas.drawCircle(Offset.zero, diameter / 2, bodyPaint);
+      
+      final borderPaint = Paint()
+        ..color = eyeColor.withOpacity(0.8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0;
+      canvas.drawCircle(Offset.zero, diameter / 2, borderPaint);
+
+      canvas.drawCircle(Offset(diameter * 0.2, -diameter * 0.15), diameter * 0.15, Paint()..color = eyeColor);
+      canvas.drawCircle(Offset(diameter * 0.22, -diameter * 0.15), diameter * 0.06, Paint()..color = Colors.black);
+
+      final beakPath = Path()
+        ..moveTo(diameter * 0.4, -diameter * 0.05)
+        ..lineTo(diameter * 0.7, 0)
+        ..lineTo(diameter * 0.4, diameter * 0.15)
+        ..close();
+      canvas.drawPath(beakPath, Paint()..color = const Color(0xFFF97316));
+
+      final flap = sin(_time * 15) * (diameter * 0.1);
+      final wingPath = Path()
+        ..moveTo(-diameter * 0.3, 0)
+        ..quadraticBezierTo(-diameter * 0.1, -diameter * 0.25 + flap, 0, flap)
+        ..quadraticBezierTo(-diameter * 0.15, diameter * 0.2, -diameter * 0.3, 0)
+        ..close();
+      canvas.drawPath(wingPath, Paint()..color = secondaryColor);
+    }
+    canvas.restore();
+  }
 }
