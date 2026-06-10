@@ -1,4 +1,6 @@
-enum GamePhase { menu, ready, playing, gameOver }
+enum GamePhase { menu, countdown, ready, playing, gameOver }
+enum Difficulty { easy, medium, hard }
+enum BirdSkin { classic, red, blue, golden, cyber }
 
 class GameState {
   const GameState({
