@@ -5,6 +5,17 @@ import 'game_audio.dart';
 import 'game_state.dart';
 
 const _bestScoreKey = 'bestScore';
+const _coinsKey = 'coins';
+const _skinsKey = 'unlockedSkins';
+const _selectedSkinKey = 'selectedSkin';
+const _difficultyKey = 'difficulty';
+const _shakeKey = 'screenShake';
+const _volumeKey = 'soundVolume';
+const _totalGamesKey = 'totalGames';
+const _totalPipesKey = 'totalPipes';
+const _totalCoinsKey = 'totalCoins';
+const _totalFlapsKey = 'totalFlaps';
+const _achievementsKey = 'achievements';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError('SharedPreferences must be overridden in main.');
@@ -24,8 +35,7 @@ final gameControllerProvider = StateNotifierProvider<GameController, GameState>(
 class GameController extends StateNotifier<GameState> {
   GameController(this._prefs, this._audio)
     : super(GameState.initial(bestScore: 0)) {
-    final bestScore = _prefs.getInt(_bestScoreKey) ?? 0;
-    state = state.copyWith(bestScore: bestScore);
+    _loadFromPrefs();
   }
 
   final SharedPreferences _prefs;
@@ -33,77 +43,43 @@ class GameController extends StateNotifier<GameState> {
 
   GameState get snapshot => state;
 
-  void startGame() {
+  void _loadFromPrefs() {
+    final bestScore = _prefs.getInt(_bestScoreKey) ?? 0;
+    final coins = _prefs.getInt(_coinsKey) ?? 0;
+    
+    final skinStrings = _prefs.getStringList(_skinsKey) ?? ['classic'];
+    final unlockedSkins = skinStrings
+        .map((s) => BirdSkin.values.firstWhere((e) => e.name == s, orElse: () => BirdSkin.classic))
+        .toList();
+        
+    final selectedSkinStr = _prefs.getString(_selectedSkinKey) ?? 'classic';
+    final selectedSkin = BirdSkin.values.firstWhere((e) => e.name == selectedSkinStr, orElse: () => BirdSkin.classic);
+    
+    final diffStr = _prefs.getString(_difficultyKey) ?? 'medium';
+    final difficulty = Difficulty.values.firstWhere((e) => e.name == diffStr, orElse: () => Difficulty.medium);
+    
+    final shake = _prefs.getBool(_shakeKey) ?? true;
+    final volume = _prefs.getDouble(_volumeKey) ?? 0.8;
+    
+    final totalGames = _prefs.getInt(_totalGamesKey) ?? 0;
+    final totalPipes = _prefs.getInt(_totalPipesKey) ?? 0;
+    final totalCoins = _prefs.getInt(_totalCoinsKey) ?? 0;
+    final totalFlaps = _prefs.getInt(_totalFlapsKey) ?? 0;
+    final achievements = _prefs.getStringList(_achievementsKey) ?? [];
+
     state = state.copyWith(
-      phase: GamePhase.ready,
-      score: 0,
-      showTutorial: true,
+      bestScore: bestScore,
+      coins: coins,
+      unlockedSkins: unlockedSkins,
+      selectedSkin: selectedSkin,
+      difficulty: difficulty,
+      screenShakeEnabled: shake,
+      soundVolume: volume,
+      totalGamesPlayed: totalGames,
+      totalPipesPassed: totalPipes,
+      totalCoinsCollected: totalCoins,
+      totalFlaps: totalFlaps,
+      achievements: achievements,
     );
-  }
-
-  void startPlaying() {
-    state = state.copyWith(phase: GamePhase.playing, showTutorial: false);
-  }
-
-  void addScore() {
-    final nextScore = state.score + 1;
-    var nextBest = state.bestScore;
-
-    if (nextScore > state.bestScore) {
-      nextBest = nextScore;
-      _prefs.setInt(_bestScoreKey, nextBest);
-    }
-
-    state = state.copyWith(score: nextScore, bestScore: nextBest);
-    _playScore();
-  }
-
-  void gameOver() {
-    if (state.phase == GamePhase.gameOver) {
-      return;
-    }
-    state = state.copyWith(phase: GamePhase.gameOver);
-  }
-
-  void restart() {
-    startGame();
-  }
-
-  void goToMenu() {
-    state = state.copyWith(phase: GamePhase.menu, score: 0);
-  }
-
-  void toggleMute() {
-    state = state.copyWith(muted: !state.muted);
-  }
-
-  void playFlapSound() {
-    if (!state.muted) {
-      _playFlap();
-    }
-  }
-
-  void playHitSound() {
-    if (!state.muted) {
-      _playHit();
-    }
-  }
-
-  void _playFlap() {
-    if (_audio.ready) {
-      _audio.playFlap();
-    }
-  }
-
-  void _playScore() {
-    if (_audio.ready) {
-      _audio.playScore();
-    }
-  }
-
-  void _playHit() {
-    if (_audio.ready) {
-      _audio.playHit();
-    }
   }
 }
