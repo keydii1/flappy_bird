@@ -103,4 +103,30 @@ class GameController extends StateNotifier<GameState> {
     state = state.copyWith(difficulty: diff);
     _prefs.setString(_difficultyKey, diff.name);
   }
+
+  void spendCoins(int amount) {
+    if (state.coins >= amount) {
+      final nextCoins = state.coins - amount;
+      state = state.copyWith(coins: nextCoins);
+      _prefs.setInt(_coinsKey, nextCoins);
+    }
+  }
+
+  bool unlockSkin(BirdSkin skin, int cost) {
+    if (state.coins >= cost && !state.unlockedSkins.contains(skin)) {
+      spendCoins(cost);
+      final list = [...state.unlockedSkins, skin];
+      state = state.copyWith(unlockedSkins: list);
+      _prefs.setStringList(_skinsKey, list.map((e) => e.name).toList());
+      return true;
+    }
+    return false;
+  }
+
+  void selectSkin(BirdSkin skin) {
+    if (state.unlockedSkins.contains(skin)) {
+      state = state.copyWith(selectedSkin: skin);
+      _prefs.setString(_selectedSkinKey, skin.name);
+    }
+  }
 }
