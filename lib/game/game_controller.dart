@@ -118,6 +118,7 @@ class GameController extends StateNotifier<GameState> {
       final list = [...state.unlockedSkins, skin];
       state = state.copyWith(unlockedSkins: list);
       _prefs.setStringList(_skinsKey, list.map((e) => e.name).toList());
+      _checkAchievements();
       return true;
     }
     return false;
@@ -127,6 +128,35 @@ class GameController extends StateNotifier<GameState> {
     if (state.unlockedSkins.contains(skin)) {
       state = state.copyWith(selectedSkin: skin);
       _prefs.setString(_selectedSkinKey, skin.name);
+    }
+  }
+
+  void _checkAchievements() {
+    final list = List<String>.from(state.achievements);
+    bool added = false;
+
+    void addAch(String id) {
+      if (!list.contains(id)) {
+        list.add(id);
+        added = true;
+      }
+    }
+
+    if (state.bestScore >= 1) addAch('first_flight');
+    if (state.bestScore >= 10) addAch('bronze_wing');
+    if (state.bestScore >= 25) addAch('silver_wing');
+    if (state.bestScore >= 50) addAch('gold_wing');
+    if (state.bestScore >= 100) addAch('legendary_flapper');
+    
+    if (state.totalCoinsCollected >= 10) addAch('coin_collector');
+    if (state.totalCoinsCollected >= 100) addAch('wealthy_bird');
+    
+    if (state.unlockedSkins.length >= BirdSkin.values.length) addAch('fashionist');
+    if (state.totalGamesPlayed >= 50) addAch('die_hard');
+
+    if (added) {
+      state = state.copyWith(achievements: list);
+      _prefs.setStringList(_achievementsKey, list);
     }
   }
 }
